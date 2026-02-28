@@ -1,56 +1,34 @@
 "use client"
-import { useEffect, useState } from "react"
+import { type ChangeEventHandler, useState } from 'react'
 
-const Todo =()=>{
-   const [todos, setTodos] = useState([])
-    const url ="https://jsonplaceholder.typicode.com/todos";
-    
-    useEffect(()=>{
-        const fetchTodo = async() =>{
-            const res = await fetch (url);
-            const data = await res.json()
-            console.log(data) // debug ว่าข้อมูลส่งมาได้จริง
-            setTodos(data);
-        };
-        fetchTodo();
-    },[]);
+const IndexPage = () => {
+  const [todo, setTodo] = useState('')
+  const [todos, setTodos] = useState([
+    { id: 1, content: 'Todo#1' },
+    { id: 2, content: 'Todo#2' },
+    { id: 3, content: 'Todo#3' },
+  ])
 
-    return (
-        <ul>
-           {todos.map((todo)=>(<li key={todo.id}>{todo.title}</li>))}
-        </ul>
-    )
+  const handleTodoFormChanged: ChangeEventHandler<HTMLInputElement> = (event) => {
+    setTodo(event.target.value)
+  }
 
-}
+  const addTodo = () => {
+    setTodos([{ id: todos.length + 1, content: todo}, ...todos])
+    setTodo('')
+  }
 
-const User = () => {
-    const [users, setUsers] = useState([])
-    const url ="https://jsonplaceholder.typicode.com/users";
-
-    useEffect(()=>{
-        const fetchUser = async() =>{
-            const res = await fetch (url);
-            const data = await res.json()
-            console.log(data) // debug ว่าข้อมูลส่งมาได้จริง
-            setUsers(data);
-        };
-        fetchUser();
-    },[]);
-
-    return (
-        <ul>
-           {users.map((user)=>(<li key={user.id}>{user.name}</li>))}
-        </ul>
-    )
-
-}
-
-const UserPage = () => {
   return (
     <>
-        <User></User>
-        <Todo></Todo>
+      <input type="text" onChange={handleTodoFormChanged} value={todo} />
+      <button onClick={addTodo}>Add Todo</button>
+      <ul>
+        {
+          todos.map(todo => <li key={todo.id}>{todo.content}</li>)
+        }
+      </ul>
     </>
   )
 }
-export default UserPage
+
+export default IndexPage
